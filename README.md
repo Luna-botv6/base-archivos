@@ -62,7 +62,7 @@
 | 🌍 **Idiomas** | 🇪🇸 Español · 🇧🇷 Português · 🇺🇸 English — multi-idioma **por usuario** |
 | 📥 **Contenido** | Descargas YT/TikTok/IG/Spotify · juegos · RPG y economía · moderación · herramientas |
 | 🛡️ **Estabilidad** | Delays humanos, límites de ritmo y caída suave: si un motor no responde, el bot sigue |
-| 🔒 **Privacidad** | Un grupo nunca ve los datos de otro · te detallo qué sale del bot y para qué ([ver más](#-seguridad-y-privacidad)) |
+| 🔒 **Privacidad** | La memoria de cada grupo va separada · te detallo qué sale del bot y para qué ([ver más](#-seguridad-y-privacidad)) |
 | ⚙️ **Stack** | Node.js v18+ (ESM) · Baileys · LowDB · FFmpeg |
 | 👨‍💻 **Autor** | Germán Miño (Argentina) · mantenido activamente |
 | 📦 **Repositorio** | [github.com/Luna-botv6/Luna-Botv6-Project](https://github.com/Luna-botv6/Luna-Botv6-Project) · cliente con licencia **MIT** |
@@ -116,7 +116,7 @@ Hay algo que quiero dejar claro desde el principio, porque cambia cómo se entie
 
 | Motor | Qué resuelve | Dónde corre |
 |:---|:---|:---|
-| 🧠 **Luna IA** | Conversación, imágenes, notas de voz y búsqueda | Servidor aparte |
+| 🧠 **Luna IA** | Conversación, notas de voz, imágenes de respuesta y búsqueda | Servidor aparte |
 | 🎵 **Luna Descargas** | YouTube, TikTok, Instagram, Facebook, MP3 y herramientas | Servidor aparte |
 | 🛰️ **Torre de Control** | Panel web, estado, grupos, comandos y reinicio remoto | Servidor aparte |
 
@@ -291,7 +291,7 @@ En Luna la privacidad no es un extra que se agregó después: está pensada desd
 ### 🛡️ Qué hace el bot con tus datos
 
 - **No lee chats ajenos**: solo procesa los mensajes que le llegan en los grupos donde está y los comandos que le mandan.
-- **Cada grupo vive en su mundo**: la configuración, las funciones y los datos de un grupo no se mezclan con otro.
+- **La memoria va separada**: cada charla se guarda por **bot + grupo + usuario**, así que lo que hablás en un grupo no se mezcla con otro ni con tu privado.
 - **No vendo ni publico nada**: no hay listas de números, ni conversaciones, ni fotos para compartir con nadie.
 - **Tu número no queda expuesto**: todo lo hace la cuenta del bot, nunca la tuya.
 
@@ -299,21 +299,39 @@ En Luna la privacidad no es un extra que se agregó después: está pensada desd
 
 Para que la IA, las descargas y el panel funcionen, **el bot manda datos a los servicios de Luna**, que corren en servidores aparte de tu bot. Es la única forma de que el trabajo pesado no lo cargue tu servidor.
 
-- Cuando la IA tiene que responder, le manda **el texto del mensaje, el identificador del remitente, el nombre y los admins del grupo, el nombre y el prefijo del bot** y, si el mensaje cita un audio, una imagen o un video, **ese contenido**. Es lo justo para entender qué contestarte.
-- Para armar la respuesta, el servicio de IA puede apoyarse en **proveedores de IA externos**. Ahí también viaja el texto que hay que procesar.
-- Las descargas mandan **el link** que pediste, nada más.
-- El bot se registra en la **Torre de Control** para mostrarte estado, grupos y panel.
+En cada consulta a la IA viaja esto:
 
-Ese contenido se usa **solo para responderte**: no se publica, no se comparte con otros usuarios y no se vende. Queda en los servicios privados de Luna, no en el repo ni en manos de cualquiera.
+| Dato | Para qué |
+|:---|:---|
+| El texto del mensaje y las menciones | Es lo que hay que responder |
+| El identificador del remitente y su nombre | Para saber quién habla y contestarle a esa persona |
+| El identificador del grupo, su nombre y la lista de admins | Para saber si estás en un grupo y quién manda ahí |
+| **La lista de owners del bot y el número del creador** | Para que la IA sepa si le habla el dueño o un usuario común, y no le dé privilegios a cualquiera |
+| El nombre y el prefijo del bot, la versión (hash de git), la hora y la zona horaria | Para que la respuesta sea coherente (fecha, formato, versión) |
+| Si el mensaje **cita un audio o un video**, ese archivo en base64 | Para entenderlo o transcribirlo |
+| Si escribís **una nota de voz**, el audio en base64 | Para transcribirla |
+
+Las **imágenes no se mandan**: si citás una foto, solo viaja su texto. Y para armar la respuesta, el servicio de IA puede apoyarse en **proveedores de IA externos**: ahí también va el texto que hay que procesar.
+
+Las descargas mandan **el link o el texto que buscaste**, nada más. Y el bot se registra en la **Torre de Control** para mostrarte estado, grupos y panel.
+
+Ese contenido se usa **solo para responderte**: no se publica, no se comparte con otros usuarios y no se vende. Queda en los servicios privados de Luna.
 
 > [!NOTE]
-> El servicio de IA guarda una **memoria corta (24 h)** por usuario para no perder el hilo de la charla, y un **registro técnico de consultas** para ver qué falla y mejorarlo. Nada de eso se publica.
+> El servicio de IA guarda una **memoria corta (24 h)** por usuario y grupo para no perder el hilo, y un **registro técnico de las últimas 2.000 consultas** —con el texto, el tipo, el usuario y el grupo— para ver qué falla. Nada de eso se publica.
 
 ### 🔒 Por qué parte del código está ofuscada
 
-En `plugins/lunaia/` y en el servidor vas a encontrar archivos ofuscados. **No es para esconder nada raro: es para proteger la lógica de los servicios.** Son justo las partes que sostienen la IA y el servidor, y si estuvieran legibles cualquiera las copiaría, las editaría y las revendería como propias. Ofuscadas no se tocan ni se reutilizan fácil.
+En `plugins/lunaia/` (los 19 plugins de la IA) y en `server.js` —el panel local del bot, no uno de los motores— vas a encontrar archivos ofuscados. **No es para esconder nada raro: es para proteger la lógica de los servicios.** Son las partes que sostienen la IA y el panel, y si estuvieran legibles cualquiera las copiaría, las editaría y las revendería como propias.
 
-Lo que sí está abierto y se puede leer entero es el resto del bot: los 375+ plugins, el handler, las librerías y los idiomas. Ahí no hay nada ofuscado. Y el bot **no ejecuta código que venga de afuera**: no hay `eval` ni comandos armados con lo que escribe un usuario.
+También vas a ver nombres raros en la configuración: las direcciones de los tres servicios están guardadas codificadas y con nombres de función que no dicen qué son. **Eso también es a propósito**: para que un fork no apunte a los servidores ni los use de gratis. No es una puerta trasera, es una dirección disimulada.
+
+Del resto del bot no hay nada ofuscado: los 375+ plugins, el handler, las librerías y los idiomas se leen enteros. Y sobre ejecutar código, para que quede claro:
+
+- Los plugins que corren son los del repo. El bot **no baja código de internet** para ejecutarlo.
+- Cuando la IA responde con `type: "command"`, el bot arma el comando como si lo hubieras escrito vos y lo vuelve a meter en el handler: **mismos permisos y mismos chequeos** que tu mensaje. No hay un atajo para la IA.
+- El panel puede generar comandos propios (`custom-commands-codegen.js`): arma un plugin local con el texto escapado. No ejecuta lo que escribe un usuario del grupo.
+- La calculadora (`.calc`) sí evalúa la operación con `new Function`, pero antes le saca todo lo que no sea número, paréntesis u operador.
 
 > [!TIP]
 > Si querés auditar el bot, el cliente es MIT y el código legible está completo. Lo único cerrado son los servicios y su lógica.
@@ -333,11 +351,37 @@ Lo que sí está abierto y se puede leer entero es el resto del bot: los 375+ pl
 
 ## 🆕 Últimas Actualizaciones
 
-<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=700&size=20&pause=1000&color=00FFF7&center=true&vCenter=true&width=700&lines=🆕+Actualizaciones+Recientes;🛡️+Nuevos+filtros+por+grupo;🖼️+Cambiá+la+foto+del+grupo+con+.setimg" alt="Updates" />
+<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=700&size=20&pause=1000&color=00FFF7&center=true&vCenter=true&width=700&lines=🆕+Actualizaciones+Recientes;🎙️+Notas+de+voz+a+texto;🎬+.tovideo+con+audio;🛡️+Antitag+en+estados" alt="Updates" />
 
 </div>
 
 <details open>
+<summary><b>🎙️ 03/12/2026 — Notas de voz a texto, `.tovideo` con audio y antitag de estados</b></summary>
+
+<br>
+
+<p>
+  <img src="https://img.shields.io/badge/🎙️%20tts-Notas%20de%20voz%20a%20texto-00fff7?style=for-the-badge&labelColor=0d0d0d"/>
+  <img src="https://img.shields.io/badge/🎬%20.tovideo-Sticker%20con%20audio-8B5CF6?style=for-the-badge&labelColor=3b1d8a"/>
+  <img src="https://img.shields.io/badge/🛡️%20Antitag-Estados%20del%20grupo-EC4899?style=for-the-badge&labelColor=9F1239"/>
+</p>
+
+**🎙️ `.enable tts` — las notas de voz se pasan a texto**
+
+- En el grupo que lo active, cada nota de voz se transcribe y el bot la publica con el nombre en negrita y el texto en cita. No menciona a nadie, así no genera spam.
+- Es independiente de `.enable ia`: funciona aunque la IA esté apagada en el grupo.
+
+**🎬 `.tovideo` — el sticker animado sale con su audio**
+
+- Respondé a un sticker animado con `.tovideo` y el bot devuelve el video **con el sonido** (antes salía mudo). El audio sale del sticker: si el sticker no tiene sonido, el video también sale mudo.
+
+**🛡️ Antitag en estados — la mención al grupo**
+
+- Si alguien menciona al grupo en su estado y el antitag está activo, el bot lo detecta y lo saca del grupo (si el bot es admin). Owners y admins quedan exentos.
+
+</details>
+
+<details>
 <summary><b>🛡️ 14/11/2026 — Filtros nuevos por grupo + foto del grupo con `.setimg` 🖼️</b></summary>
 
 <br>
@@ -444,7 +488,7 @@ Ejemplo: `.setnamebot Luna IA 🤖`
 <br><br>
 
 > [!IMPORTANT]
-> El bot está funcionando con normalidad. Si en algún momento una función no responde, puede ser el motor de IA o el de descargas: el bot avisa y sigue con el resto. Para soporte, escribí al número oficial.
+> El bot está funcionando con normalidad. Si una función no responde, puede ser el motor de IA o el de descargas: si el servicio no contesta, el bot te avisa con un mensaje corto; si llegaste al límite de uso, solo te deja un ⏳. Para soporte, escribí al número oficial.
 
 </div>
 
@@ -517,10 +561,12 @@ Mencioná a Luna en el grupo con su `@tag` seguido de lo que necesitás. Sin pre
 
 Los tres motores —IA, descargas y control— corren en servidores que mantengo yo. Por eso **no te cuestan nada**: no pagás un hosting aparte ni tenés que instalar modelos en tu servidor.
 
-Eso sí: tienen **límites de uso**, para que nadie los sature y todos puedan usarlos. Si un día se llenan, el bot avisa en vez de quedarse colgado.
+Eso sí: tienen **límites de uso**, para que nadie los sature y todos puedan usarlos. Si te pasás del límite, el bot no te escribe un sermón: te deja un ⏳ en el mensaje. Y si el servicio está caído, te contesta con un mensaje corto en vez de quedarse mudo.
 
 > [!IMPORTANT]
 > 🌙 Para que el bot funcione completo, Luna está pensada para **BoxMine**: creás una cuenta gratis, vinculás tu correo y Discord, y listo. No necesitás terminal ni saber de servidores.
+>
+> El correo y el Discord los pide **BoxMine** para habilitarte el servidor; el bot no los usa para nada.
 
 ---
 
@@ -1299,6 +1345,9 @@ Luna-Botv6-Project/
 </div>
 
 Luna se actualiza desde su propio repositorio **sin que tengas que reinstalar nada**: detecta versiones nuevas, protege tu configuración y conserva backups automáticos por si necesitás volver atrás.
+
+> [!NOTE]
+> Las actualizaciones salen siempre de la rama `main` del repo. No hay canal beta ni una rama "estable" aparte: si algo se rompe, lo arreglo y vuelve con el siguiente pull.
 
 ### ☁️ En BoxMine es aún más simple
 
